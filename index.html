@@ -1,179 +1,173 @@
- 
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCR RandomChat</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#101d35;
+ color:#172033;
+ padding:15px;
 }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(135deg, #101d35, #172c4c);
-  color: white;
-  min-height: 100vh;
-  padding: 20px;
+.container{
+ max-width:550px;
+ margin:30px auto;
+ background:white;
+ border-radius:18px;
+ padding:22px;
+ box-shadow:0 10px 30px #0005;
 }
-
-.container {
-  max-width: 550px;
-  margin: 50px auto;
-  background: #ffffff;
-  color: #172033;
-  padding: 25px;
-  border-radius: 18px;
-  box-shadow: 0 10px 35px #0005;
+h1{text-align:center;color:#1769aa}
+.subtitle{text-align:center;color:#667085}
+input{
+ width:100%;
+ padding:13px;
+ border:1px solid #ccd3df;
+ border-radius:9px;
+ font-size:16px;
+ margin:10px 0;
 }
-
-h1 {
-  text-align: center;
-  color: #1769aa;
+button{
+ border:0;
+ border-radius:9px;
+ padding:12px 16px;
+ background:#1769aa;
+ color:white;
+ cursor:pointer;
 }
-
-h2 {
-  text-align: center;
+.main-button{width:100%}
+.hidden{display:none}
+#error{color:#d92d20}
+.room{
+ border:1px solid #e0e5ed;
+ border-radius:12px;
+ padding:14px;
+ margin:12px 0;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
 }
-
-.subtitle {
-  text-align: center;
-  color: #667085;
+.room p{font-size:13px;color:#667085;margin-bottom:0}
+.chat-header{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ border-bottom:1px solid #ddd;
+ padding-bottom:14px;
 }
-
-input {
-  width: 100%;
-  padding: 14px;
-  margin: 12px 0;
-  border: 1px solid #ccd3df;
-  border-radius: 9px;
-  font-size: 16px;
+.chat-header h2{margin:0;font-size:19px}
+.chat-header button{padding:9px}
+.chat-box{
+ height:350px;
+ overflow-y:auto;
+ background:#f1f5f9;
+ border-radius:12px;
+ padding:12px;
+ margin:15px 0;
 }
-
-button {
-  background: #1769aa;
-  color: white;
-  border: none;
-  padding: 13px 18px;
-  border-radius: 9px;
-  cursor: pointer;
-  font-size: 15px;
+.message{
+ background:white;
+ padding:10px;
+ border-radius:10px;
+ margin:9px 0;
+ max-width:85%;
+ overflow-wrap:anywhere;
 }
-
-button:hover {
-  background: #0d4f87;
+.message strong{color:#1769aa}
+.message p{margin:6px 0 0}
+.message small{color:#888}
+.chat-input{
+ display:flex;
+ gap:8px;
 }
-
-.main-button {
-  width: 100%;
+.chat-input input{margin:0;min-width:0}
+.chat-input button{flex-shrink:0}
+.notice{
+ background:#edf5ff;
+ color:#24527a;
+ padding:12px;
+ border-radius:9px;
+ font-size:13px;
+ margin-top:18px;
 }
-
-.hidden {
-  display: none;
-}
-
-.room {
-  border: 1px solid #e0e5ed;
-  padding: 15px;
-  margin: 12px 0;
-  border-radius: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.room p {
-  margin-bottom: 0;
-  color: #667085;
-  font-size: 13px;
-}
-
-#error {
-  color: #d92d20;
-  text-align: center;
-}
-
-.notice {
-  background: #edf5ff;
-  padding: 12px;
-  border-radius: 9px;
-  color: #24527a;
-  font-size: 13px;
-  margin-top: 20px;
-}
-
-footer {
-  text-align: center;
-  color: #667085;
-  font-size: 12px;
-  margin-top: 25px;
-}
-
-@media(max-width: 450px) {
-  .container {
-    margin: 20px auto;
-    padding: 18px;
-  }
-
-  .room {
-    align-items: flex-start;
-  }
+footer{
+ text-align:center;
+ color:#667085;
+ font-size:12px;
+ margin-top:20px;
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
-  <h1>CCR RandomChat</h1>
-  <p class="subtitle">Connect • Discuss • Learn</p>
+<h1>CCR RandomChat</h1>
+<p class="subtitle">Connect • Discuss • Learn</p>
 
-  <section id="welcome">
-    <h2>Welcome!</h2>
-    <p style="text-align:center">Enter a nickname to continue</p>
+<!-- Nickname -->
+<section id="welcome">
+<h2>Welcome!</h2>
+<p>Enter a nickname to continue</p>
 
-    <form id="nameForm">
-      <input
-        type="text"
-        id="nickname"
-        placeholder="তোমার Nickname"
-        minlength="3"
-        maxlength="20"
-        required
-      >
+<form id="nameForm">
+<input id="nickname" placeholder="তোমার Nickname"
+minlength="3" maxlength="20" required>
+<p id="error"></p>
+<button class="main-button" type="submit">Continue</button>
+</form>
+</section>
 
-      <p id="error"></p>
+<!-- Room List -->
+<section id="roomSection" class="hidden">
+<h2 id="hello"></h2>
+<h3>💬 Available Chat Rooms</h3>
+<div id="rooms">রুম লোড হচ্ছে...</div>
+</section>
 
-      <button class="main-button" type="submit">
-        Continue
-      </button>
-    </form>
-  </section>
+<!-- Chat Room -->
+<section id="chatSection" class="hidden">
+<div class="chat-header">
+<button onclick="backToRooms()">← Back</button>
+<div>
+<h2 id="roomTitle">General Discussion</h2>
+<small>Group Discussion</small>
+</div>
+</div>
 
-  <section id="roomSection" class="hidden">
+<div class="chat-box" id="chatBox">
+<div class="message">
+<strong>CCR RandomChat</strong>
+<p>আলোচনা শুরু করো। সবাইকে সম্মান করো।</p>
+</div>
+</div>
 
-    <h2 id="hello"></h2>
-    <h3>💬 Available Chat Rooms</h3>
+<form class="chat-input" id="messageForm">
+<input id="messageInput"
+placeholder="মেসেজ লেখো..."
+maxlength="500" required>
+<button type="submit">Send</button>
+</form>
 
-    <div id="rooms">রুম লোড হচ্ছে...</div>
+<p id="chatNotice" class="notice">
+এটি ডেমো চ্যাট। এখানে পাঠানো মেসেজ শুধু এই ব্রাউজারে দেখা যাবে।
+</p>
+</section>
 
-  </section>
+<div class="notice">
+<strong>Safety First:</strong>
+ব্যক্তিগত তথ্য, ফোন নম্বর, পাসওয়ার্ড বা ঠিকানা শেয়ার করবে না।
+অন্যদের সঙ্গে সম্মানজনক আচরণ করো।
+</div>
 
-  <div class="notice">
-    <strong>Safety First:</strong>
-    ভদ্রভাবে আলোচনা করো। ব্যক্তিগত তথ্য, ফোন নম্বর,
-    পাসওয়ার্ড বা ঠিকানা শেয়ার করবে না।
-  </div>
-
-  <footer>
-    CCR RandomChat © 2026
-  </footer>
-
+<footer>CCR RandomChat © 2026</footer>
 </div>
 
 <script>
@@ -184,113 +178,144 @@ const SUPABASE_KEY =
 "sb_publishable_vhFFqpVtyHMUtt-MkTCaNg_JTsD6y5S";
 
 const headers = {
-  "apikey": SUPABASE_KEY,
-  "Authorization": "Bearer " + SUPABASE_KEY
+ "apikey": SUPABASE_KEY,
+ "Authorization": "Bearer " + SUPABASE_KEY
 };
+
+let currentName = "";
 
 document.getElementById("nameForm")
 .addEventListener("submit", function(e) {
+ e.preventDefault();
 
-  e.preventDefault();
+ const name = document.getElementById("nickname")
+ .value.trim();
 
-  const name = document
-    .getElementById("nickname")
-    .value.trim();
+ if(name.length < 3) {
+  document.getElementById("error").textContent =
+  "কমপক্ষে ৩ অক্ষরের Nickname দাও।";
+  return;
+ }
 
-  if (name.length < 3) {
-    document.getElementById("error").textContent =
-      "কমপক্ষে ৩ অক্ষরের Nickname দাও।";
-    return;
-  }
+ currentName = name;
 
-  document.getElementById("error").textContent = "";
+ document.getElementById("welcome")
+ .classList.add("hidden");
 
-  document.getElementById("welcome")
-    .classList.add("hidden");
+ document.getElementById("roomSection")
+ .classList.remove("hidden");
 
-  document.getElementById("roomSection")
-    .classList.remove("hidden");
+ document.getElementById("hello").textContent =
+ "স্বাগতম, " + name + "!";
 
-  document.getElementById("hello").textContent =
-    "স্বাগতম, " + name + "!";
-
-  loadRooms();
+ loadRooms();
 });
 
 async function loadRooms() {
+ const box = document.getElementById("rooms");
+ box.textContent = "রুম লোড হচ্ছে...";
 
-  const box = document.getElementById("rooms");
+ try {
+  const response = await fetch(
+   SUPABASE_URL +
+   "/rest/v1/chat_rooms?select=id,name,description&is_active=eq.true",
+   {method:"GET",headers:headers}
+  );
 
-  box.textContent = "রুম লোড হচ্ছে...";
-
-  try {
-
-    const response = await fetch(
-      SUPABASE_URL +
-      "/rest/v1/chat_rooms?select=id,name,description&is_active=eq.true",
-      {
-        method: "GET",
-        headers: headers
-      }
-    );
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(errorText);
-    }
-
-    const rooms = await response.json();
-
-    box.innerHTML = "";
-
-    if (rooms.length === 0) {
-      box.textContent = "এখনো কোনো সক্রিয় রুম নেই।";
-      return;
-    }
-
-    rooms.forEach(function(room) {
-
-      const card = document.createElement("div");
-      card.className = "room";
-
-      const info = document.createElement("div");
-
-      const title = document.createElement("strong");
-      title.textContent = room.name;
-
-      const desc = document.createElement("p");
-      desc.textContent =
-        room.description || "গ্রুপ আলোচনা";
-
-      info.appendChild(title);
-      info.appendChild(desc);
-
-      const button = document.createElement("button");
-      button.textContent = "প্রবেশ";
-
-      button.onclick = function() {
-        alert(
-          "তুমি " + room.name +
-          " রুমটি নির্বাচন করেছ। চ্যাট সুবিধা এখনো যুক্ত করা হয়নি।"
-        );
-      };
-
-      card.appendChild(info);
-      card.appendChild(button);
-
-      box.appendChild(card);
-
-    });
-
-  } catch (error) {
-
-    box.textContent = "Error: " + error.message;
-
-    console.error(error);
-
+  if(!response.ok) {
+   throw new Error(await response.text());
   }
-}
-</script>
 
+  const rooms = await response.json();
+  box.innerHTML = "";
+
+  if(!rooms.length) {
+   box.textContent = "কোনো সক্রিয় রুম নেই।";
+   return;
+  }
+
+  rooms.forEach(function(room) {
+   const card = document.createElement("div");
+   card.className = "room";
+
+   const info = document.createElement("div");
+   const title = document.createElement("strong");
+   title.textContent = room.name;
+
+   const desc = document.createElement("p");
+   desc.textContent = room.description || "Group Discussion";
+
+   info.append(title,desc);
+
+   const btn = document.createElement("button");
+   btn.textContent = "প্রবেশ";
+   btn.onclick = function() {
+    openRoom(room.name);
+   };
+
+   card.append(info,btn);
+   box.append(card);
+  });
+
+ } catch(error) {
+  box.textContent = "Error: " + error.message;
+ }
+}
+
+function openRoom(roomName) {
+ document.getElementById("roomSection")
+ .classList.add("hidden");
+
+ document.getElementById("chatSection")
+ .classList.remove("hidden");
+
+ document.getElementById("roomTitle")
+ .textContent = roomName;
+
+ document.getElementById("chatBox").innerHTML = `
+ <div class="message">
+ <strong>CCR RandomChat</strong>
+ <p>স্বাগতম! আলোচনা ভদ্র ও নিরাপদ রাখো।</p>
+ </div>`;
+}
+
+function backToRooms() {
+ document.getElementById("chatSection")
+ .classList.add("hidden");
+
+ document.getElementById("roomSection")
+ .classList.remove("hidden");
+}
+
+document.getElementById("messageForm")
+.addEventListener("submit",function(e) {
+ e.preventDefault();
+
+ const input = document.getElementById("messageInput");
+ const message = input.value.trim();
+
+ if(!message) return;
+
+ const box = document.getElementById("chatBox");
+
+ const item = document.createElement("div");
+ item.className = "message";
+
+ const sender = document.createElement("strong");
+ sender.textContent = currentName;
+
+ const text = document.createElement("p");
+ text.textContent = message;
+
+ const time = document.createElement("small");
+ time.textContent = "Just now";
+
+ item.append(sender,text,time);
+ box.append(item);
+
+ input.value = "";
+ box.scrollTop = box.scrollHeight;
+});
+</script>
 </body>
 </html>
