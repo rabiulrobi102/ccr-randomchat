@@ -3,98 +3,76 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCR RandomChat</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#f3f6fc;
-color:#17233d;
-}
-header{
-background:#142d55;
-color:white;
-padding:25px;
-text-align:center;
-}
-.logo{font-size:28px;font-weight:bold}
-header p{color:#d8e5fa}
-main{
-max-width:650px;
-margin:35px auto;
-padding:18px;
-}
-.hero{
-background:white;
-padding:30px 20px;
-border-radius:18px;
-text-align:center;
-box-shadow:0 8px 30px #142d5512;
-}
-h1{font-size:27px}
-.hero p{color:#64748b;line-height:1.7}
-.btn{
-background:#2463eb;
-color:white;
-padding:12px 20px;
-border:0;
-border-radius:9px;
-font-size:15px;
-cursor:pointer;
-}
-.room{
-background:white;
-padding:18px;
-border-radius:13px;
-margin:12px 0;
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
-}
-.room h3{margin:0 0 6px}
-.room p{font-size:13px;color:#64748b;margin:0}
-.notice{
-background:#e8f1ff;
-padding:17px;
-border-radius:12px;
-margin-top:22px;
-line-height:1.7;
-}
-footer{text-align:center;padding:25px;color:#718096}
+body{margin:0;background:#f3f6fc;color:#17233d;font-family:Arial,sans-serif}
+header{background:#142d55;color:white;text-align:center;padding:25px}
+.logo{font-size:27px;font-weight:bold}
+main{max-width:500px;margin:35px auto;padding:18px}
+.card{background:white;padding:28px 22px;border-radius:18px;text-align:center;box-shadow:0 8px 25px #142d5512}
+input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;margin:12px 0}
+button{background:#2463eb;color:white;padding:13px 24px;border:0;border-radius:9px;font-size:16px;width:100%;cursor:pointer}
+.room{background:white;padding:17px;border-radius:12px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.room button{width:auto;padding:10px 15px}
+#rooms{margin-top:25px}
+.notice{background:#e8f1ff;padding:15px;border-radius:12px;margin-top:20px;line-height:1.7}
+footer{text-align:center;color:#718096;padding:25px}
+.hidden{display:none}
 </style>
 </head>
 <body>
-
 <header>
 <div class="logo">CCR RandomChat</div>
 <p>Meet Someone New</p>
 </header>
 
 <main>
-<section class="hero">
-<div style="font-size:48px">💬</div>
-<h1>স্বাগতম CCR RandomChat-এ</h1>
-<p>নতুন মানুষের সঙ্গে পরিচিত হও, বন্ধুত্ব গড়ে তোলো এবং নিরাপদ গ্রুপ আলোচনায় অংশ নাও।</p>
-<button class="btn" onclick="loadRooms()">Explore Chat Rooms</button>
+<section class="card" id="welcome">
+<div style="font-size:45px">💬</div>
+<h2>স্বাগতম CCR RandomChat-এ</h2>
+<p>তোমার একটি Nickname নির্বাচন করো।</p>
+<form id="nameForm">
+<input id="nickname" type="text" minlength="3" maxlength="20"
+placeholder="তোমার Nickname লিখো" required>
+<button type="submit">Continue</button>
+</form>
+<p id="error" style="color:#dc2626"></p>
 </section>
 
-<h2>💬 Available Chat Rooms</h2>
+<section id="roomSection" class="hidden">
+<h2 id="hello"></h2>
+<h3>💬 Available Chat Rooms</h3>
 <div id="rooms">রুম লোড হচ্ছে...</div>
+</section>
 
 <div class="notice">
 <strong>🛡️ Safety First</strong><br>
-নিজের ফোন নম্বর, ঠিকানা বা পাসওয়ার্ড শেয়ার করবে না। কাউকে হয়রানি করবে না। সমস্যা হলে মডারেটরকে জানাবে।
+নিজের ফোন নম্বর, ঠিকানা বা পাসওয়ার্ড শেয়ার করবে না। কাউকে হয়রানি করবে না।
 </div>
 </main>
 
-<footer>© 2026 CCR RandomChat. All rights reserved.</footer>
+<footer>© 2026 CCR RandomChat</footer>
 
 <script>
 const SUPABASE_URL="https://fuutjbjcgkxbrsjikwsz.supabase.co";
-const SUPABASE_KEY="sb_publishable_vhFFqpVtyHMUtt-MkTCaNg_JTsD6y5S";
+const SUPABASE_KEY="তোমার_PUBLISHABLE_KEY_এখানে";
+
+document.getElementById("nameForm").addEventListener("submit",function(e){
+e.preventDefault();
+const name=document.getElementById("nickname").value.trim();
+
+if(name.length<3){
+document.getElementById("error").textContent="কমপক্ষে ৩ অক্ষরের Nickname দাও।";
+return;
+}
+
+document.getElementById("welcome").classList.add("hidden");
+document.getElementById("roomSection").classList.remove("hidden");
+document.getElementById("hello").textContent="স্বাগতম, "+name+"!";
+loadRooms();
+});
 
 async function loadRooms(){
 const box=document.getElementById("rooms");
@@ -103,54 +81,42 @@ box.textContent="রুম লোড হচ্ছে...";
 try{
 const res=await fetch(
 SUPABASE_URL+"/rest/v1/chat_rooms?select=id,name,description&is_active=eq.true",
-{
-headers:{
+{headers:{
 "apikey":SUPABASE_KEY,
 "Authorization":"Bearer "+SUPABASE_KEY
-}
-});
+}}
+);
+if(!res.ok)throw new Error("Database error");
 
-if(!res.ok) throw new Error("Database error");
-
-const data=await res.json();
+const rooms=await res.json();
 box.innerHTML="";
 
-if(data.length===0){
-box.textContent="এখনো কোনো সক্রিয় রুম তৈরি হয়নি।";
+if(!rooms.length){
+box.textContent="এখনো কোনো সক্রিয় রুম নেই।";
 return;
 }
 
-data.forEach(room=>{
+rooms.forEach(room=>{
 const card=document.createElement("div");
 card.className="room";
-
 const info=document.createElement("div");
-const title=document.createElement("h3");
+const title=document.createElement("strong");
 title.textContent=room.name;
-
 const desc=document.createElement("p");
 desc.textContent=room.description||"গ্রুপ আলোচনা";
-
 info.append(title,desc);
 
-const button=document.createElement("button");
-button.className="btn";
-button.textContent="প্রবেশ";
-button.onclick=()=>{
-alert("এই রুমের পূর্ণ চ্যাট সুবিধা পরবর্তী ধাপে যুক্ত হবে।");
-};
+const btn=document.createElement("button");
+btn.textContent="প্রবেশ";
+btn.onclick=()=>alert("রুমে প্রবেশের চ্যাট সুবিধা পরবর্তী ধাপে যুক্ত হবে।");
 
-card.append(info,button);
+card.append(info,btn);
 box.append(card);
 });
-
 }catch(error){
-box.textContent="রুম লোড করা যায়নি। Supabase সেটিংস পরীক্ষা করো।";
-console.error(error);
+box.textContent="রুম লোড করা যায়নি।";
 }
 }
-
-loadRooms();
 </script>
 </body>
 </html>
