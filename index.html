@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,41 +23,39 @@ text-align:center;
 header p{color:#d8e5fa}
 main{
 max-width:650px;
-margin:40px auto;
-padding:20px;
+margin:35px auto;
+padding:18px;
 }
 .hero{
 background:white;
-padding:35px 20px;
+padding:30px 20px;
 border-radius:18px;
 text-align:center;
 box-shadow:0 8px 30px #142d5512;
 }
-h1{font-size:29px}
+h1{font-size:27px}
 .hero p{color:#64748b;line-height:1.7}
 .btn{
 background:#2463eb;
 color:white;
-padding:14px 28px;
+padding:12px 20px;
 border:0;
 border-radius:9px;
-font-size:16px;
-margin-top:15px;
+font-size:15px;
+cursor:pointer;
 }
-.features{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:14px;
-margin-top:22px;
-}
-.feature{
+.room{
 background:white;
-padding:20px 10px;
+padding:18px;
 border-radius:13px;
-text-align:center;
+margin:12px 0;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
 }
-.feature h3{margin:8px}
-.feature p{font-size:13px;color:#64748b}
+.room h3{margin:0 0 6px}
+.room p{font-size:13px;color:#64748b;margin:0}
 .notice{
 background:#e8f1ff;
 padding:17px;
@@ -65,50 +63,94 @@ border-radius:12px;
 margin-top:22px;
 line-height:1.7;
 }
-footer{
-text-align:center;
-padding:25px;
-color:#718096;
-}
+footer{text-align:center;padding:25px;color:#718096}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">CCR RandomChat</div>
 <p>Meet Someone New</p>
 </header>
+
 <main>
 <section class="hero">
 <div style="font-size:48px">💬</div>
-<h1>Welcome to CCR RandomChat</h1>
-<p>নতুন মানুষের সঙ্গে পরিচিত হও, বন্ধুত্ব গড়ে তোলো এবং নিরাপদ কমিউনিটিতে যুক্ত হও।</p>
-<button class="btn" onclick="alert('Chat rooms coming soon!')">Explore Chat Rooms</button>
+<h1>স্বাগতম CCR RandomChat-এ</h1>
+<p>নতুন মানুষের সঙ্গে পরিচিত হও, বন্ধুত্ব গড়ে তোলো এবং নিরাপদ গ্রুপ আলোচনায় অংশ নাও।</p>
+<button class="btn" onclick="loadRooms()">Explore Chat Rooms</button>
 </section>
-<section class="features">
-<div class="feature">
-<div>💬</div><h3>Group Chat</h3>
-<p>আলোচনায় অংশ নাও</p>
-</div>
-<div class="feature">
-<div>🌍</div><h3>Meet People</h3>
-<p>নতুন বন্ধু তৈরি করো</p>
-</div>
-<div class="feature">
-<div>🛡️</div><h3>Safe Space</h3>
-<p>নিরাপদ পরিবেশ</p>
-</div>
-<div class="feature">
-<div>🚩</div><h3>Report</h3>
-<p>সমস্যা জানাও</p>
-</div>
-</section>
+
+<h2>💬 Available Chat Rooms</h2>
+<div id="rooms">রুম লোড হচ্ছে...</div>
+
 <div class="notice">
 <strong>🛡️ Safety First</strong><br>
-নিজের ফোন নম্বর, ঠিকানা বা পাসওয়ার্ড শেয়ার করবে না।
+নিজের ফোন নম্বর, ঠিকানা বা পাসওয়ার্ড শেয়ার করবে না। কাউকে হয়রানি করবে না। সমস্যা হলে মডারেটরকে জানাবে।
 </div>
 </main>
-<footer>
-© 2026 CCR RandomChat. All rights reserved.
-</footer>
+
+<footer>© 2026 CCR RandomChat. All rights reserved.</footer>
+
+<script>
+const SUPABASE_URL="https://fuutjbjcgkxbrsjikwsz.supabase.co";
+const SUPABASE_KEY="তোমার_PUBLISHABLE_KEY_এখানে";
+
+async function loadRooms(){
+const box=document.getElementById("rooms");
+box.textContent="রুম লোড হচ্ছে...";
+
+try{
+const res=await fetch(
+SUPABASE_URL+"/rest/v1/chat_rooms?select=id,name,description&is_active=eq.true",
+{
+headers:{
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer "+SUPABASE_KEY
+}
+});
+
+if(!res.ok) throw new Error("Database error");
+
+const data=await res.json();
+box.innerHTML="";
+
+if(data.length===0){
+box.textContent="এখনো কোনো সক্রিয় রুম তৈরি হয়নি।";
+return;
+}
+
+data.forEach(room=>{
+const card=document.createElement("div");
+card.className="room";
+
+const info=document.createElement("div");
+const title=document.createElement("h3");
+title.textContent=room.name;
+
+const desc=document.createElement("p");
+desc.textContent=room.description||"গ্রুপ আলোচনা";
+
+info.append(title,desc);
+
+const button=document.createElement("button");
+button.className="btn";
+button.textContent="প্রবেশ";
+button.onclick=()=>{
+alert("এই রুমের পূর্ণ চ্যাট সুবিধা পরবর্তী ধাপে যুক্ত হবে।");
+};
+
+card.append(info,button);
+box.append(card);
+});
+
+}catch(error){
+box.textContent="রুম লোড করা যায়নি। Supabase সেটিংস পরীক্ষা করো।";
+console.error(error);
+}
+}
+
+loadRooms();
+</script>
 </body>
 </html>
