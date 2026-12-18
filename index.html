@@ -114,7 +114,9 @@ card.append(info,btn);
 box.append(card);
 });
 }catch(error){
-box.textContent="রুম লোড করা যায়নি।";
+box.textContent="Error: "+error.message;
+console.error(error);
+}
 }
 }
 </script>
